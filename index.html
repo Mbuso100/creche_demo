@@ -1,24 +1,23 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Creche Fees Demo</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b0b0b">
 <style>*{box-sizing:border-box}body{margin:0;font:17px/1.4 system-ui,sans-serif;background:#f4f3ef;color:#141414}
-header{background:#0b0b0b;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}header h1{margin:0;font-size:21px}header p{margin:2px 0 0;color:#f7bd2e;font-size:14px}
+header{background:#0b0b0b;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}header h1{margin:0;font-size:21px}
 main{max-width:480px;margin:auto;padding:14px 16px 30px}.demo{background:#fdf0cc;border-radius:10px;padding:8px 12px;font-size:14px;text-align:center}
-.tot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.tot div{background:#fff;border-radius:14px;padding:12px}.tot b{display:block;font-size:26px}
+.tot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.tot div{background:#fff;border-radius:14px;padding:10px;font-size:14px}.tot b{display:block;font-size:22px}
 .g{color:#047857}.r{color:#be123c}.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px}
 button,a.b,input{font:inherit;border-radius:12px;border:0;min-height:48px;padding:10px 12px}button,a.b{font-weight:700;cursor:pointer;background:#fff;color:#141414;text-align:center;text-decoration:none}
 .tabs button.on{background:#0b0b0b;color:#f7bd2e}.c{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px}.top{display:flex;justify-content:space-between;gap:8px}.c small{color:#666;display:block}
 .act{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:10px}.pay{background:#047857!important;color:#fff!important}.wa{background:#f7bd2e!important;display:flex;align-items:center;justify-content:center}
 form{background:#fff;border-radius:14px;padding:12px;display:grid;gap:8px;margin-top:16px}input{border:1px solid #bbb;width:100%}form button{background:#0b0b0b;color:#fff}.reset{width:100%;margin-top:14px;background:transparent;color:#555;font-weight:400}</style></head><body>
-<header><h1>Demo Crèche: Fees</h1><p id="month"></p></header><main>
-<div class="demo">Sample with made-up names. Please do not enter real details.</div>
-<div class="tot"><div>Received<b class="g" id="got"></b></div><div>Still owed<b class="r" id="owe"></b></div></div>
+<header><h1>Demo Crèche: Fees</h1></header><main>
+<div class="tot"><div>Children<b id="cnt"></b></div><div>Received<b class="g" id="got"></b></div><div>Still owed<b class="r" id="owe"></b></div></div>
 <div class="tabs"><button data-f="all" class="on">All</button><button data-f="owing">Owing</button><button data-f="paid">Paid</button></div>
 <div id="list"></div>
 <form id="add"><b>Add a child (made-up)</b><input id="cn" placeholder="Child's name" required maxlength="30"><input id="pn" placeholder="Parent's name" required maxlength="30"><button>Add child</button></form>
 <button class="reset" id="reset">Start the demo again</button></main>
 <script>
 const FEE=350,KEY='ndlovu_creche_demo_v1';
-const month=new Date().toLocaleDateString('en-ZA',{month:'long',year:'numeric'});
+const month='January 2027';const LABELS={all:'All',owing:'Owing',paid:'Paid'};
 const seed=()=>[['Amahle','Mrs Dlamini',1],['Lwazi','Mr Khumalo',0],['Zanele','Ms Mthembu',1],['Siyanda','Mrs Ngcobo',0],['Minenhle','Ms Zulu',0],['Bandile','Mr Cele',1]].map(x=>({c:x[0],p:x[1],paid:!!x[2]}));
 let kids,filter='all';
 try{kids=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -27,7 +26,8 @@ const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(kids))}catch(e){}}
 function draw(){
- $('month').textContent=month+' · Fee R'+FEE+' (sample)';
+ $('cnt').textContent=kids.length;
+ document.querySelectorAll('[data-f]').forEach(b=>{const f=b.dataset.f;b.textContent=LABELS[f]+' '+(f==='all'?kids.length:kids.filter(k=>(f==='paid')===k.paid).length)});
  $('got').textContent='R'+kids.filter(k=>k.paid).length*FEE;$('owe').textContent='R'+kids.filter(k=>!k.paid).length*FEE;
  const list=$('list');list.textContent='';
  const show=kids.filter(k=>filter==='all'||(filter==='paid')===k.paid);
@@ -36,7 +36,7 @@ function draw(){
   top.append(n,el('b',k.paid?'g':'r',k.paid?'Paid':'Owes R'+FEE));
   const act=el('div','act'),b=el('button',k.paid?'':'pay',k.paid?'Undo':'Mark paid');b.onclick=()=>{k.paid=!k.paid;save();draw()};act.append(b);
   if(!k.paid){const a=el('a','b wa','Remind');a.target='_blank';a.rel='noopener';
-   a.href='https://wa.me/?text='+encodeURIComponent(`Good day ${k.p}. A friendly reminder that ${k.c}'s crèche fee of R${FEE} for ${month} is still outstanding. Thank you. (Demo message)`);act.append(a)}
+   a.href='https://wa.me/?text='+encodeURIComponent(`Good day ${k.p}. A friendly reminder that ${k.c}'s crèche fee of R${FEE} for ${month} is still outstanding. Thank you.`);act.append(a)}
   card.append(top,act);list.append(card)})}
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));draw()});
 $('add').onsubmit=e=>{e.preventDefault();const c=$('cn').value.trim(),p=$('pn').value.trim();if(!c||!p)return;kids.push({c,p,paid:false});save();e.target.reset();draw()};
